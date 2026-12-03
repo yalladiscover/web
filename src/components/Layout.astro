@@ -1,7 +1,8 @@
 ---
 import '@fontsource-variable/inter'
 import '../styles/global.css'
-import { languages, isPreview, type Language } from '../lib/catalog'
+import { languages, type Language } from '../lib/catalog'
+import { indexingEnabled } from '../lib/indexing'
 import { copy } from '../lib/copy'
 
 interface Props {
@@ -18,7 +19,7 @@ const { language, title, description, paths, bodyClass, noindex, structured, dun
 const t = copy[language]
 const base = Astro.site ?? Astro.url.origin
 const canonical = new URL(paths[language], base)
-const robots = noindex || isPreview ? 'noindex, follow' : 'index, follow'
+const robots = noindex || !indexingEnabled ? 'noindex, nofollow' : 'index, follow'
 ---
 <!doctype html>
 <html lang={language}>
@@ -67,6 +68,7 @@ const robots = noindex || isPreview ? 'noindex, follow' : 'index, follow'
       <footer class="site-footer shell">
         <a class="brand" href={`/${language}/`} aria-label="YALLA DISCOVER EGYPT"><span class="brand-wordmark"><strong>YALLA</strong><small>DISCOVER EGYPT</small></span></a>
         <span>{t.footer}</span>
+        <a href="mailto:Reservation@Yalladiscoveregypt.com">Reservation@Yalladiscoveregypt.com</a>
         <a href={`/${language}/info/`}>{t.info}</a>
       </footer>
     </div>
