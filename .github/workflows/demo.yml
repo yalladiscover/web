@@ -33,9 +33,23 @@ jobs:
           : "${STELLAR_KNOWN_HOSTS:?Set the STELLAR_KNOWN_HOSTS repository variable}"
           umask 077
           mkdir -p .skyfly
-          printf '%s\n' "$STELLAR_SSH_KEY" > .skyfly/deploy-key
-          printf '%s\n' "$STELLAR_KNOWN_HOSTS" > .skyfly/known_hosts
           trap 'rm -f .skyfly/deploy-key .skyfly/known_hosts' EXIT
+          case "$STELLAR_SSH_KEY" in
+            '-----BEGIN '*)
+              printf '%s\n' "$STELLAR_SSH_KEY" | tr -d '\r' > .skyfly/deploy-key
+              ;;
+            *)
+              if ! printf '%s' "$STELLAR_SSH_KEY" | base64 --decode > .skyfly/deploy-key; then
+                echo '::error::STELLAR_SSH_KEY must contain the private key or its Base64 encoding.'
+                exit 1
+              fi
+              ;;
+          esac
+          if ! ssh-keygen -y -P '' -f .skyfly/deploy-key > /dev/null 2>&1; then
+            echo '::error::STELLAR_SSH_KEY does not contain a readable private key.'
+            exit 1
+          fi
+          printf '%s\n' "$STELLAR_KNOWN_HOSTS" > .skyfly/known_hosts
           sftp -F /dev/null -b - -P 21098 -i .skyfly/deploy-key \
             -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
             -o UserKnownHostsFile=.skyfly/known_hosts \
