@@ -1,4 +1,4 @@
-name: Deploy demo to Cloudflare Pages
+name: Deploy demo to Namecheap Stellar
 on:
   push:
     branches: [main]
@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: pages-production
+  group: stellar-production
   cancel-in-progress: false
 jobs:
   deploy:
@@ -18,10 +18,40 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm run build
+      - run: |
+          npm run build
+          cp scripts/stellar-index.html dist/client/index.html
+          test -s dist/client/en/index.html
         env:
           SKYFLY_SITE_URL: https://yalladiscoveregypt.com
-      - run: npx --yes wrangler@4.170.0 pages deploy dist/client --project-name=yalla-discover-egypt --branch=main
+      - name: Publish static files via SFTP
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: de3789476a914a761244c2a75a6e64b2
+          STELLAR_SSH_KEY: ${{ secrets.STELLAR_SSH_KEY }}
+          STELLAR_KNOWN_HOSTS: ${{ vars.STELLAR_KNOWN_HOSTS }}
+        run: |
+          : "${STELLAR_SSH_KEY:?Set the STELLAR_SSH_KEY repository secret}"
+          : "${STELLAR_KNOWN_HOSTS:?Set the STELLAR_KNOWN_HOSTS repository variable}"
+          umask 077
+          mkdir -p .skyfly
+          printf '%s\n' "$STELLAR_SSH_KEY" > .skyfly/deploy-key
+          printf '%s\n' "$STELLAR_KNOWN_HOSTS" > .skyfly/known_hosts
+          trap 'rm -f .skyfly/deploy-key .skyfly/known_hosts' EXIT
+          sftp -F /dev/null -b - -P 21098 -i .skyfly/deploy-key \
+            -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile=.skyfly/known_hosts \
+            yalltqvf@server237.web-hosting.com <<'SFTP'
+          cd public_html
+          put -R dist/client/_astro
+          put -R dist/client/media
+          put -R dist/client/de
+          put -R dist/client/en
+          put -R dist/client/ru
+          put dist/client/favicon.svg
+          put dist/client/robots.txt
+          put dist/client/sitemap.xml
+          put dist/client/index.html
+          SFTP
+      - name: Verify the public site
+        run: |
+          curl -fsS https://yalladiscoveregypt.com/ | grep -F 'url=/en/'
+          curl -fsS https://yalladiscoveregypt.com/en/ | grep -oF 'YALLA DISCOVER EGYPT' > /dev/null
