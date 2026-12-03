@@ -1,0 +1,47 @@
+---
+export const prerender = false
+
+import Layout from '../../components/Layout.astro'
+import Booking from '../../components/Booking.astro'
+import { isLanguage, isPreview } from '../../lib/catalog'
+import { copy } from '../../lib/copy'
+import { hasRequest, readRequest, saveRequest, validateRequest } from '../../lib/requests'
+
+const language = Astro.params.language
+if (!isLanguage(language)) return new Response(null, { status: 404 })
+const t = copy[language]
+let values: ReturnType<typeof readRequest> | undefined
+let error: string | undefined
+const reference = Astro.url.searchParams.get('ref')
+Astro.response.headers.set('Cache-Control', 'no-store')
+Astro.response.headers.set('Referrer-Policy', 'no-referrer')
+if (Astro.request.method === 'POST') {
+  try {
+    if (Number(Astro.request.headers.get('content-length')) > 8192) return new Response(null, { status: 413 })
+    values = readRequest(await Astro.request.formData())
+    if (validateRequest(values)) {
+      const saved = saveRequest(language, values)
+      return Astro.redirect(`/${language}/request/?ref=${saved}`, 303)
+    }
+    error = t.bad
+    Astro.response.status = 422
+  } catch {
+    error = t.failed
+    Astro.response.status = 503
+  }
+} else if (reference && !hasRequest(language, reference)) {
+  Astro.response.status = 404
+}
+const confirmed = Boolean(reference && Astro.response.status === 200)
+const title = confirmed ? (isPreview ? t.successLocal : t.success) : t.request
+---
+<Layout language={language} title={title} description={t.requestNote} paths={{ en: '/en/request/', ru: '/ru/request/', de: '/de/request/' }} noindex bodyClass="inner" duneEnding={!confirmed}>
+  <main id="main" class="request-page">
+    {confirmed ? <article class="shell simple-page">
+      <h1>{title}</h1>
+      <p>{isPreview ? t.preview : t.requestNote}</p>
+      <p>{t.reference} <code>{reference?.slice(0, 8).toUpperCase()}</code></p>
+      <a href={`/${language}/#flights`} class="button">{t.back}</a>
+    </article> : <Booking language={language} selection={values?.flight} values={values} error={error ?? (reference ? t.bad : undefined)} />}
+  </main>
+</Layout>

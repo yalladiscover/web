@@ -1,0 +1,7 @@
+import type { APIRoute } from 'astro'
+import { isPreview } from '../lib/catalog'
+
+export const GET: APIRoute = ({ site, url }) => new Response(
+  `User-agent: *\nAllow: /\nDisallow: /*/request/\n${isPreview ? '' : `\nSitemap: ${new URL('/sitemap.xml', site ?? url.origin).href}\n`}`,
+  { headers: { 'Content-Type': 'text/plain; charset=utf-8' } },
+)

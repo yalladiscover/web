@@ -1,0 +1,136 @@
+---
+import Layout from '../components/Layout.astro'
+import Booking from '../components/Booking.astro'
+import FlightFacts from '../components/FlightFacts.astro'
+import { copy } from '../lib/copy'
+import { flightPath, flights, gallery, languages, type Flight, type Language } from '../lib/catalog'
+
+export function getStaticPaths() {
+  return languages.flatMap((language) => [
+    { params: { page: language }, props: { language, kind: 'home' } },
+    { params: { page: `${language}/info` }, props: { language, kind: 'info' } },
+    ...flights.map((flight) => ({
+      params: { page: flightPath(language, flight.id).replace(/^\/|\/$/g, '') },
+      props: { language, kind: 'flight', flight },
+    })),
+  ])
+}
+
+const { language, kind, flight } = Astro.props as { language: Language; kind: string; flight?: Flight }
+const t = copy[language]
+const home = kind === 'home'
+const title = flight?.name[language] ?? (home ? t.title : t.info)
+const paths = Object.fromEntries(languages.map((locale) => [locale,
+  flight ? flightPath(locale, flight.id) : kind === 'info' ? `/${locale}/info/` : `/${locale}/`,
+])) as Record<Language, string>
+const structured = flight?.confirmed ? {
+  '@context': 'https://schema.org', '@type': 'TouristTrip', name: title, description: flight.description[language],
+  url: new URL(paths[language], Astro.site ?? Astro.url.origin).href,
+  ...(flight.price && { offers: { '@type': 'Offer', price: flight.price.amount, priceCurrency: flight.price.currency } }),
+} : home && { '@context': 'https://schema.org', '@type': 'WebSite', name: 'YALLA DISCOVER EGYPT', inLanguage: languages, url: new URL('/en/', Astro.site ?? Astro.url.origin).href }
+---
+<Layout language={language} title={title} description={flight?.summary[language] ?? t.description} paths={paths} bodyClass={home ? 'home' : 'inner'} structured={structured || undefined} duneEnding={home || Boolean(flight)}>
+  <main id="main">
+  {home ? <>
+    <div class="coast">
+      <img class="coast-photo" src="/media/coast-tall.webp" alt="" width="955" height="1280" fetchpriority="high" />
+      <section class="hero">
+        <div class="shell hero-content">
+          <h1>{t.title}</h1>
+          <a class="button" href="#flights">{t.explore}</a>
+          <p class="live-bookings" data-live-bookings>
+            <span class="live-dot" aria-hidden="true"></span>
+            <span>{t.bookedAlready}</span>
+            <strong class="live-count" data-live-count><span>7</span></strong>
+            <span>{t.bookedWindow}</span>
+          </p>
+        </div>
+      </section>
+
+      <section class="atlas" id="flights">
+        <div class="shell atlas-inner">
+        <div class="route-heading">
+          <h2>{t.flights}</h2>
+          <div class="route-progress" role="status" aria-live="polite" data-route-counter>
+            <strong data-route-count>0</strong><span aria-hidden="true"> / {flights.length}</span><span>{t.routesExplored}</span>
+          </div>
+        </div>
+        <div class="atlas-spots">
+          {flights.map((item, index) => <a class="spot" style={`--x:${item.spot[0]}%;--y:${item.spot[1]}%`} href={flightPath(language, item.id)} data-spot={item.id}><span class="spot-order">{String(index + 1).padStart(2, '0')}</span>{item.name[language]}</a>)}
+        </div>
+        <div class="route-summaries">
+          {flights.map((item) => <article data-route-summary={item.id}>
+            <h3>{item.name[language]}</h3>
+            <p>{item.summary[language]}</p>
+            <FlightFacts flight={item} language={language} compact />
+            <a class="text-link" href={flightPath(language, item.id)}>{t.flightDetails}<span aria-hidden="true"> ↗</span></a>
+          </article>)}
+          {!flights.length && <p>{t.empty}</p>}
+        </div>
+      </div>
+      </section>
+    </div>
+
+    <section class="experience" id="experience" data-scene="east">
+      <div class="sky-pass">
+        <img class="sky-photo" src="/media/sky.webp" alt="" width="768" height="512" loading="lazy" decoding="async" fetchpriority="low" />
+        <div class="aircraft-track" aria-hidden="true"><img class="aircraft" src="/media/plane-east.webp" alt="" width="800" height="398" loading="lazy" decoding="async" fetchpriority="low" /></div>
+      </div>
+      <div class="boarding">
+        <img src="/media/boarding.webp" alt="" width="768" height="512" loading="lazy" decoding="async" fetchpriority="low" />
+        <div class="shell boarding-copy"><div><h2>{t.onBoard}</h2><p>{t.onBoardText}</p></div></div>
+      </div>
+    </section>
+
+    <section class="faq shell" id="faq">
+      <h2>{t.before}</h2>
+      <div>{t.faq.map(([question, answer]) => <details><summary>{question}</summary><p>{answer}</p></details>)}</div>
+    </section>
+    <section class="photos" id="photos" data-photos aria-labelledby="photos-title">
+      <div class="photos-sky" aria-hidden="true">
+        <div class="photos-cloud-band photos-cloud-far"></div>
+        <div class="photos-cloud-band photos-cloud-mid"></div>
+        <div class="photos-cloud-band photos-cloud-near"></div>
+      </div>
+      <div class="photos-stage">
+        <div class="shell photos-head">
+          <h2 id="photos-title">{t.photos}</h2>
+          <p>{t.photosNote}</p>
+        </div>
+        <div class="photos-grid">
+          {gallery.map((src, index) => (
+            <figure>
+              <button type="button" data-photo-index={index} aria-label={`${t.openPhoto} ${index + 1}`}>
+                <img src={`/media/${src}.webp`} alt="" width="955" height="1280" loading="lazy" decoding="async" />
+              </button>
+            </figure>
+          ))}
+        </div>
+      </div>
+      <dialog class="lightbox" data-lightbox aria-label={t.photos}>
+        <button type="button" class="lightbox-close" data-lightbox-close aria-label={t.closePhoto}>×</button>
+        <img class="lightbox-image" data-lightbox-image alt="" />
+        <p class="lightbox-status"><span data-lightbox-count></span><span aria-hidden="true">·</span><span>{t.browsePhotos}</span></p>
+      </dialog>
+    </section>
+    <Booking language={language} selection={flights[0]?.id} />
+  </> : flight ? <>
+    <article>
+      <div class="flight-hero">
+        <img src={`/media/${flight.media}.webp`} alt="" width="1400" height="920" fetchpriority="high" />
+        <div class="shell">
+          <a class="text-link" href={`/${language}/#flights`}>{t.back}</a>
+          <h1>{title}</h1>
+          <p>{flight.summary[language]}</p>
+          <a class="button" href="#booking">{t.request}</a>
+        </div>
+      </div>
+      <div class="flight-detail shell">
+        <p class="flight-description">{flight.description[language]}</p>
+        <div><FlightFacts flight={flight} language={language} /></div>
+      </div>
+    </article>
+    <Booking language={language} selection={flight.id} />
+  </> : <article class="shell simple-page"><h1>{title}</h1><p>{t.infoBody}</p><a class="button" href={`/${language}/`}>{t.back}</a></article>}
+  </main>
+</Layout>

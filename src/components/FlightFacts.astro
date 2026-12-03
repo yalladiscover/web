@@ -1,0 +1,16 @@
+---
+import type { Flight, Language } from '../lib/catalog'
+import { copy } from '../lib/copy'
+const { flight, language, compact = false } = Astro.props as { flight: Flight; language: Language; compact?: boolean }
+const t = copy[language]
+const price = flight.price ? new Intl.NumberFormat(language, { style: 'currency', currency: flight.price.currency }).format(flight.price.amount) : undefined
+---
+<p class="price">{price ? `${price} ${flight.price?.basis === 'aircraft' ? t.perAircraft : t.perGuest}` : t.priceRequest}</p>
+{(!compact || flight.flightMinutes || flight.tripMinutes) && <dl class="facts">
+  <div><dt>{t.flightTime}</dt><dd>{flight.flightMinutes ? `${flight.flightMinutes} ${t.mins}` : t.toConfirm}</dd></div>
+  <div><dt>{t.tripTime}</dt><dd>{flight.tripMinutes ? `${flight.tripMinutes} ${t.mins}` : t.toConfirm}</dd></div>
+  {!compact && <>
+    <div><dt>{t.takeoff}</dt><dd>{flight.departure?.[language] ?? t.toConfirm}</dd></div>
+    <div><dt>{t.pickup}</dt><dd>{flight.pickup?.[language] ?? t.toConfirm}</dd></div>
+  </>}
+</dl>}

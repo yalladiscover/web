@@ -1,0 +1,77 @@
+---
+import '@fontsource-variable/inter'
+import '../styles/global.css'
+import { languages, isPreview, type Language } from '../lib/catalog'
+import { copy } from '../lib/copy'
+
+interface Props {
+  language: Language
+  title: string
+  description: string
+  paths: Record<Language, string>
+  bodyClass?: string
+  noindex?: boolean
+  structured?: object
+  duneEnding?: boolean
+}
+const { language, title, description, paths, bodyClass, noindex, structured, duneEnding } = Astro.props
+const t = copy[language]
+const base = Astro.site ?? Astro.url.origin
+const canonical = new URL(paths[language], base)
+const robots = noindex || isPreview ? 'noindex, follow' : 'index, follow'
+---
+<!doctype html>
+<html lang={language}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="robots" content={robots} />
+    <meta name="theme-color" content="#f9f4eb" />
+    <title>{title} | YALLA DISCOVER EGYPT</title>
+    {!noindex && <>
+      <link rel="canonical" href={canonical} />
+      {languages.map((locale) => <link rel="alternate" hreflang={locale} href={new URL(paths[locale], base)} />)}
+      <link rel="alternate" hreflang="x-default" href={new URL(paths.en, base)} />
+      <meta property="og:type" content="website" />
+      <meta property="og:site_name" content="YALLA DISCOVER EGYPT" />
+      <meta property="og:title" content={title} />
+      <meta property="og:description" content={description} />
+      <meta property="og:url" content={canonical} />
+      <meta property="og:image" content={new URL('/media/hero.webp', base)} />
+    </>}
+    <link rel="icon" href="/favicon.svg" />
+    {structured && <script type="application/ld+json" set:html={JSON.stringify(structured).replaceAll('<', '\\u003c')} />}
+  </head>
+  <body class:list={[bodyClass, { 'has-dunes': duneEnding }]}>
+    <a class="skip" href="#main">{t.skip}</a>
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="brand" href={`/${language}/`} aria-label="YALLA DISCOVER EGYPT">
+          <span class="brand-wordmark"><strong>YALLA</strong><small>DISCOVER EGYPT</small></span><svg aria-hidden="true" viewBox="0 0 42 24" fill="currentColor"><path d="M2 20C14 7 30 15 41 1 35 12 19 16 2 20ZM1 23c12-7 27-6 36-13C30 20 16 21 1 23ZM7 14C15 5 25 8 31 4c-4 7-17 8-24 10Z"/></svg>
+        </a>
+        <nav class="site-nav" aria-label={t.explore}>
+          {t.nav.map((label, index) => <a href={`/${language}/#${['flights', 'experience', 'faq'][index]}`}>{label}</a>)}
+        </nav>
+        <nav class="languages" aria-label={language === 'de' ? 'Sprache' : language === 'ru' ? 'Язык' : 'Language'}>
+          {languages.map((locale) => <a data-language-link href={paths[locale]} lang={locale} hreflang={locale} aria-current={locale === language ? 'page' : undefined}>{locale.toUpperCase()}</a>)}
+        </nav>
+      </div>
+    </header>
+    <slot />
+    <div class="footer-wrap">
+      {duneEnding && <picture class="footer-landscape">
+        <source media="(max-width: 610px)" srcset="/media/dunes-mobile.webp" />
+        <img src="/media/dunes.webp" alt="" width="1440" height="960" loading="lazy" decoding="async" fetchpriority="low" />
+      </picture>}
+      <footer class="site-footer shell">
+        <a class="brand" href={`/${language}/`} aria-label="YALLA DISCOVER EGYPT"><span class="brand-wordmark"><strong>YALLA</strong><small>DISCOVER EGYPT</small></span></a>
+        <span>{t.footer}</span>
+        <a href={`/${language}/info/`}>{t.info}</a>
+      </footer>
+    </div>
+  </body>
+</html>
+<script>
+  import '../client'
+</script>

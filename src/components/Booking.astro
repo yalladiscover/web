@@ -1,0 +1,43 @@
+---
+import { flights, isPreview, localDate, whatsapp, type Language } from '../lib/catalog'
+import { copy } from '../lib/copy'
+
+interface Props {
+  language: Language
+  selection?: string
+  values?: { date?: string, guests?: string, contact?: string }
+  error?: string
+}
+const { language, selection = '', values = {}, error } = Astro.props
+const t = copy[language]
+const selectedFlight = flights.find((flight) => flight.id === selection)
+const guestLimit = selectedFlight?.maxGuests ?? 12
+---
+<section class="booking shell" id="booking">
+  <div class="section-intro">
+    <h2>{t.request}</h2>
+    <p>{isPreview ? t.preview : t.requestNote}</p>
+  </div>
+  {flights.length > 0 ? <form method="post" action={`/${language}/request/#booking`} data-booking data-group={t.group} data-whatsapp={whatsapp}>
+    {error && <p class="form-error" role="alert">{error}</p>}
+    <div class="form-grid">
+      <label>{t.route}
+        <select name="flight" required>
+          <option value="" selected={!selectedFlight}>{t.choose}</option>
+          {flights.map((flight) => <option value={flight.id} selected={selection === flight.id} data-limit={flight.maxGuests}
+            data-price={flight.price?.amount} data-currency={flight.price?.currency} data-basis={flight.price?.basis}>{flight.name[language]}</option>)}
+        </select>
+      </label>
+      <label>{t.date}<input name="date" type="date" min={localDate()} value={values.date} required /></label>
+      <label>{t.guests}<input name="guests" type="number" min="1" max={guestLimit} step="1" value={values.guests ?? '2'} required /></label>
+      <label>{t.contact}<input name="contact" type="text" maxlength="120" value={values.contact} required /></label>
+    </div>
+    <label class="honeypot" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off" /></label>
+    <output class="group-total" aria-live="polite"></output>
+    <div class="form-actions">
+      <button class="button" type="submit">{t.send}</button>
+      {whatsapp && <a class="text-link" data-whatsapp-link href={`https://wa.me/${whatsapp}`}>{t.chat}</a>}
+      <a href={`/${language}/info/`}>{t.info}</a>
+    </div>
+  </form> : <p>{t.empty}</p>}
+</section>
