@@ -1,88 +1,62 @@
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-
-gsap.registerPlugin(ScrollTrigger)
-
-const inbound = [
-  { x: '0vw', y: '120vh', r: 6 },
-  { x: '110vw', y: '8vh', r: 10 },
-  { x: '105vw', y: '42vh', r: 8 },
-  { x: '-110vw', y: '12vh', r: -9 },
-  { x: '-8vw', y: '125vh', r: 5 },
-  { x: '115vw', y: '62vh', r: 12 },
-  { x: '-108vw', y: '48vh', r: -11 },
-  { x: '18vw', y: '130vh', r: -6 },
-  { x: '-100vw', y: '72vh', r: -7 },
-]
-
-const outbound = inbound.map((_, index) => {
-  const angle = (index / 9) * Math.PI * 2 - 0.55
-  return {
-    x: `${Math.cos(angle) * 128}vw`,
-    y: `${Math.sin(angle) * 118}vh`,
-    r: (index % 2 ? 22 : -18) + index * 2,
-  }
-})
+import './styles/gallery-motion.css'
 
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
 
-function setupMotion(section: HTMLElement, cards: HTMLElement[]) {
-  const head = section.querySelector('.photos-head')
-  const ctx = gsap.context(() => {
-    gsap.set(cards, {
-      x: (i) => inbound[i]?.x ?? 0,
-      y: (i) => inbound[i]?.y ?? '80vh',
-      rotation: (i) => inbound[i]?.r ?? 0,
-      autoAlpha: 0,
-    })
-    if (head) gsap.set(head, { y: 28, autoAlpha: 0 })
+function setupGalleryMotion(section: HTMLElement, cards: HTMLButtonElement[]) {
+  const photos = [...section.querySelectorAll<HTMLElement>('.photos-grid figure')]
+  if (!photos.length) return
 
+  gsap.registerPlugin(ScrollTrigger)
+  const media = gsap.matchMedia()
+  media.add('(prefers-reduced-motion: no-preference) and (min-height: 480px)', () => {
+    section.setAttribute('data-photos-motion', '')
+
+    const angle = (index: number) => (index / photos.length) * Math.PI * 2 - Math.PI / 3
+    const flight = (offset: number) => ({
+      x: (index: number) => `${Math.cos(angle(index) + offset) * 82}vw`,
+      y: (index: number) => `${Math.sin(angle(index) + offset) * 76}svh`,
+      rotation: (index: number) => Math.cos(angle(index) + offset) * 14,
+      scale: 0.8,
+      opacity: 0,
+    })
     const timeline = gsap.timeline({
-      defaults: { ease: 'power3.out' },
       scrollTrigger: {
         trigger: section,
-        start: 'top top',
-        end: '+=155%',
-        pin: true,
-        scrub: 0.35,
-        anticipatePin: 1,
-        invalidateOnRefresh: true,
-        onUpdate(self) {
-          const rest = self.progress > 0.32 && self.progress < 0.68
-          section.toggleAttribute('data-photos-live', rest)
-        },
+        start: 'top 32%',
+        end: 'clamp(bottom 94%)',
+        scrub: 0.22,
       },
     })
-
-    if (head) timeline.to(head, { y: 0, autoAlpha: 1, duration: 0.22 }, 0)
-    timeline.to(cards, {
-      x: 0,
-      y: 0,
-      rotation: 0,
-      autoAlpha: 1,
-      duration: 0.5,
-      stagger: { each: 0.022, from: 'start' },
+    timeline.fromTo(photos, flight(0), {
+      x: 0, y: 0, rotation: 0, scale: 1, opacity: 1,
+      duration: 0.32,
+      stagger: { amount: 0.1, from: 'edges' },
+      ease: 'power2.out',
     }, 0)
-    timeline.to({}, { duration: 0.55 })
-    timeline.to(cards, {
-      x: (i) => outbound[i]?.x ?? '80vw',
-      y: (i) => outbound[i]?.y ?? '80vh',
-      rotation: (i) => outbound[i]?.r ?? 12,
-      autoAlpha: 0,
-      duration: 0.55,
+    timeline.to(photos, {
+      ...flight(Math.PI / 3),
+      duration: 0.32,
+      stagger: { amount: 0.08, from: 'center' },
       ease: 'power2.in',
-      stagger: { each: 0.018, from: 'center' },
-    })
-    if (head) timeline.to(head, { y: -24, autoAlpha: 0, duration: 0.35, ease: 'power2.in' }, '<0.12')
-  }, section)
+    }, 0.6)
 
-  const refresh = () => ScrollTrigger.refresh()
-  window.addEventListener('load', refresh)
-  reduceMotion.addEventListener('change', refresh)
-  if (import.meta.hot) import.meta.hot.dispose(() => {
-    window.removeEventListener('load', refresh)
-    ctx.revert()
-    delete section.dataset.photosReady
+    const showForKeyboard = () => {
+      const trigger = timeline.scrollTrigger
+      const focused = document.activeElement
+      if (!trigger || !cards.some((card) => card === focused && card.matches(':focus-visible'))) return
+      if (trigger.progress >= 0.42 && trigger.progress <= 0.6) return
+      window.scrollTo({ top: trigger.start + (trigger.end - trigger.start) * 0.5, behavior: 'instant' })
+      ScrollTrigger.update()
+      timeline.progress(0.5)
+    }
+    section.addEventListener('focusin', showForKeyboard)
+
+    return () => {
+      section.removeEventListener('focusin', showForKeyboard)
+      section.removeAttribute('data-photos-motion')
+    }
   })
 }
 
@@ -93,7 +67,7 @@ function setupLightbox(section: HTMLElement, cards: HTMLButtonElement[]) {
   if (!dialog || !image || !count || !cards.length) return
   document.body.append(dialog)
 
-  const sources = cards.map((card) => card.querySelector('img')?.src).filter(Boolean) as string[]
+  const sources = cards.map((card) => card.dataset.photoSrc!)
   let index = 0
   let locked = false
   let wheel = 0
@@ -102,6 +76,7 @@ function setupLightbox(section: HTMLElement, cards: HTMLButtonElement[]) {
 
   const frame = (dir = 0) => {
     image.src = sources[index]
+    image.alt = cards[index].querySelector('img')?.alt ?? ''
     count.textContent = `${index + 1} / ${sources.length}`
     const next = sources[(index + 1) % sources.length]
     const prev = sources[(index - 1 + sources.length) % sources.length]
@@ -124,7 +99,6 @@ function setupLightbox(section: HTMLElement, cards: HTMLButtonElement[]) {
   }
 
   const open = (start: number) => {
-    if (!section.hasAttribute('data-photos-live') && !reduceMotion.matches) return
     index = start
     frame()
     if (!dialog.open) dialog.showModal()
@@ -169,11 +143,9 @@ function initPhotos() {
   const section = document.querySelector<HTMLElement>('[data-photos]')
   if (!section || section.dataset.photosReady) return
   section.dataset.photosReady = '1'
-  const frames = [...section.querySelectorAll<HTMLElement>('.photos-grid figure')]
-  const cards = [...section.querySelectorAll<HTMLButtonElement>('[data-photo-index]')]
-  if (reduceMotion.matches) section.setAttribute('data-photos-live', '')
-  else setupMotion(section, frames)
+  const cards = [...section.querySelectorAll<HTMLButtonElement>('[data-photo-src]')]
   setupLightbox(section, cards)
+  setupGalleryMotion(section, cards)
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initPhotos)

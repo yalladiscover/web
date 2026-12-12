@@ -1,0 +1,109 @@
+---
+import type { Language } from '../lib/catalog'
+import { copy } from '../lib/copy'
+
+interface Props {
+  language: Language
+}
+
+const { language } = Astro.props
+const t = copy[language].flightCollage
+const tiles = [
+  { photo: 12, caption: t.scenic },
+  { photo: 2, caption: t.banners },
+  { photo: 6, caption: t.proposals },
+  { photo: 8, poster: 'Some places are meant to be seen from above. Private scenic flights · Red Sea.' },
+  { photo: 9, poster: 'Let’s Discover how beautiful Egypt. Private scenic flights · Red Sea.' },
+  { photo: 10, caption: t.birthdays },
+  { photo: 11, caption: t.creators },
+  { photo: 7, caption: t.brands },
+]
+---
+
+<section class="flight-collage shell" id="flight-collage" aria-labelledby="flight-collage-title">
+  <header>
+    <h2 id="flight-collage-title">{t.title}</h2>
+    <ul class="collage-facts" role="list">
+      {t.facts.map((fact) => <li>{fact}</li>)}
+    </ul>
+  </header>
+  <div class="collage-grid">
+    {tiles.map(({ photo, caption, poster }) => (
+      <figure>
+        <img
+          src={`/media/flight-collage-${photo}.webp`}
+          alt={poster ?? ''}
+          lang={poster ? 'en' : undefined}
+          width="800"
+          height="1000"
+          loading="lazy"
+          decoding="async"
+        />
+        {caption && <figcaption>{caption}</figcaption>}
+      </figure>
+    ))}
+  </div>
+</section>
+
+<style>
+  .flight-collage {
+    padding-block: clamp(36px, 6vw, 88px) 0;
+  }
+
+  header {
+    margin-bottom: clamp(20px, 3vw, 42px);
+  }
+
+  h2 {
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  .collage-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35em 0.85em;
+    padding: 0;
+    margin: 0.9rem 0 0;
+    list-style: none;
+    font-size: clamp(0.75rem, 1vw, 0.88rem);
+    font-weight: 650;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+  }
+
+  .collage-facts li + li::before {
+    content: '•';
+    margin-inline-end: 0.85em;
+  }
+
+  .collage-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(10px, 1.35vw, 22px);
+  }
+
+  figure {
+    margin: 0;
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+  }
+
+  figcaption {
+    padding-block: 0.6rem 0.3rem;
+    font-size: clamp(0.875rem, 1.2vw, 1.05rem);
+    font-weight: 650;
+    line-height: 1.25;
+  }
+
+  @media (min-width: 900px) {
+    .collage-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+</style>

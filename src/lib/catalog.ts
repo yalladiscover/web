@@ -5,7 +5,6 @@ export const isLanguage = (value: unknown): value is Language => languages.some(
 export type Flight = {
   id: string
   media: string
-  spot: [number, number]
   name: Record<Language, string>
   summary: Record<Language, string>
   description: Record<Language, string>
@@ -22,7 +21,7 @@ export const flightDirectories = { en: 'flights', ru: 'polety', de: 'rundfluege'
 
 const sampleFlights: Flight[] = [
   {
-    id: 'el-gouna', media: 'real-el-gouna', spot: [24, 10],
+    id: 'el-gouna', media: 'gallery-7',
     name: { en: 'El Gouna lagoons', ru: 'Лагуны Эль-Гуны', de: 'Lagunen von El Gouna' },
     summary: { en: 'Winding lagoons and the Red Sea coast.', ru: 'Извилистые лагуны и побережье Красного моря.', de: 'Geschwungene Lagunen und die Küste des Roten Meeres.' },
     description: {
@@ -32,7 +31,7 @@ const sampleFlights: Flight[] = [
     },
   },
   {
-    id: 'hurghada-coast', media: 'coast', spot: [6, 48],
+    id: 'hurghada-coast', media: 'coast',
     name: { en: 'Hurghada coast', ru: 'Побережье Хургады', de: 'Küste von Hurghada' },
     summary: { en: 'The city shoreline and the open Red Sea.', ru: 'Городской берег и открытое Красное море.', de: 'Die Küste der Stadt und das offene Rote Meer.' },
     description: {
@@ -42,7 +41,7 @@ const sampleFlights: Flight[] = [
     },
   },
   {
-    id: 'sahl-hasheesh', media: 'coast', spot: [38, 72],
+    id: 'sahl-hasheesh', media: 'coast',
     name: { en: 'Sahl Hasheesh bay', ru: 'Бухта Сахль-Хашиша', de: 'Bucht von Sahl Hasheesh' },
     summary: {
       en: 'The Red Sea shoreline around Sahl Hasheesh.',

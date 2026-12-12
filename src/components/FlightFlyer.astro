@@ -1,0 +1,104 @@
+---
+import { availabilityLink } from '../lib/contact'
+import { copy } from '../lib/copy'
+import type { Language } from '../lib/catalog'
+
+const { language } = Astro.props as { language: Language }
+const t = copy[language]
+const description = {
+  en: 'Private scenic flights over the Red Sea in a Cessna 172. 30 minutes, up to three guests. Choose one, two or three areas among Hurghada, El Gouna and Sahl Hasheesh.',
+  ru: 'Частные обзорные полёты над Красным морем на Cessna 172. 30 минут, до трёх пассажиров. Выберите одну, две или три зоны: Хургада, Эль-Гуна и Сахль-Хашиш.',
+  de: 'Private Rundflüge über dem Roten Meer in einer Cessna 172. 30 Minuten, bis zu drei Gäste. Zur Wahl stehen Hurghada, El Gouna und Sahl Hasheesh.',
+}[language]
+---
+<dialog class="flight-flyer" data-flight-flyer aria-label={t.title}>
+  <button class="flight-flyer-close" type="button" aria-label={t.closePhoto} autofocus>×</button>
+  <img src="/media/flight-flyer.webp" alt={description} width="1200" height="1697" loading="lazy" decoding="async" />
+  <div class="flight-flyer-actions">
+    <a class="button" href={availabilityLink(language)}>{t.chat}</a>
+  </div>
+</dialog>
+
+<script>
+  const flyer = document.querySelector<HTMLDialogElement>('[data-flight-flyer]')
+  if (flyer) {
+    const open = () => {
+      const activeDialog = document.querySelector<HTMLDialogElement>('dialog[open]')
+      if (activeDialog && activeDialog !== flyer) {
+        activeDialog.addEventListener('close', open, { once: true })
+      } else if (!flyer.open) {
+        flyer.showModal()
+      }
+    }
+    const schedule = () => window.setTimeout(open, 5000)
+    schedule()
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted && !flyer.open) schedule()
+    })
+    flyer.querySelector('button')?.addEventListener('click', () => flyer.close())
+    flyer.addEventListener('click', (event) => {
+      if (event.target === flyer) flyer.close()
+    })
+  }
+</script>
+
+<style>
+  .flight-flyer {
+    position: fixed;
+    max-width: calc(100vw - 24px);
+    max-height: calc(100dvh - 24px);
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    color: var(--ink);
+    background: var(--paper);
+    box-shadow: 0 20px 70px #09283366;
+  }
+
+  .flight-flyer::backdrop {
+    background: #09283380;
+    backdrop-filter: blur(4px);
+  }
+
+  .flight-flyer img {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: max(160px, calc(100dvh - 110px));
+    object-fit: contain;
+    margin-inline: auto;
+  }
+
+  .flight-flyer-close {
+    position: absolute;
+    inset: 12px 12px auto auto;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 1.6rem;
+    line-height: 1;
+  }
+
+  .flight-flyer-actions {
+    display: flex;
+    justify-content: center;
+    padding: 10px 12px 12px;
+  }
+
+  .flight-flyer-actions .button {
+    text-align: center;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .flight-flyer[open] {
+      animation: flyer-in 230ms ease-out;
+    }
+
+    @keyframes flyer-in {
+      from { opacity: 0; transform: translateY(8px); }
+    }
+  }
+</style>

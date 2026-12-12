@@ -2,12 +2,18 @@ import type { Language } from './catalog'
 
 export const copy = {
   en: {
-    title: 'Let’s discover how beautiful Egypt', seoTitle: 'Scenic flights over Hurghada', routesExplored: 'routes explored', bookedAlready: 'Already', bookedWindow: 'people booked in the last 30 min', description: 'See Hurghada and the Red Sea from a light aircraft. Discover coastal routes with YALLA DISCOVER EGYPT.',
+    title: 'Private flights over Hurghada', seoTitle: 'Private scenic flights over Hurghada', heroDescription: 'See the Red Sea’s coastline and lagoons from a light aircraft.', description: 'See Hurghada and the Red Sea from a light aircraft. Discover coastal routes with YALLA DISCOVER EGYPT.',
     nav: ['Flights', 'Your experience', 'FAQ'], explore: 'Explore flights', flights: 'Choose your flight', flightDetails: 'View flight details', back: 'All flights',
-    request: 'Request availability', send: 'Send request', chat: 'Ask on WhatsApp', route: 'Flight', date: 'Preferred date', guests: 'Guests', contact: 'Phone or email', choose: 'Select a flight',
+    request: 'Request availability', send: 'Send request', chat: 'Check availability on WhatsApp', availabilityMessage: 'Hello! I’d like to check flight availability.', route: 'Flight', date: 'Preferred date', guests: 'Guests', contact: 'Phone or email', choose: 'Select a flight',
     requestNote: 'The operator confirms the flight time and final price after reviewing your request.', preview: 'Local preview. Routes and imagery are illustrative. Requests are saved on this device.',
     priceRequest: 'Price on request', perAircraft: 'per aircraft', perGuest: 'per guest', group: 'Group total', flightTime: 'Time in the air', tripTime: 'Total trip time', takeoff: 'Departure airfield', pickup: 'Hotel pickup', toConfirm: 'Confirm with the operator', mins: 'min',
     onBoard: 'Your flight experience', onBoardText: 'From meeting the crew to watching the shoreline open up below you. Ask the operator about the meeting point, transfer and conditions for your group before you fly.',
+    flightCollage: {
+      title: 'One plane. Many ways to fly.',
+      facts: ['Private flights', 'Choose one, two or three areas', '30 minutes'],
+      scenic: 'Scenic flights', banners: 'Aerial banners', proposals: 'Marry me flights',
+      birthdays: 'Birthdays', creators: 'Content creators', brands: 'Brand promotions',
+    },
     photos: 'From the flight', photosNote: 'Real photos from scenic flights over the Red Sea coast.', openPhoto: 'View photo', closePhoto: 'Close', browsePhotos: 'Scroll or swipe',
     before: 'Before you fly', faq: [
       ['Where do we meet?', 'We confirm the airfield and meeting instructions with your chosen flight. Hotel pickup and the departure airfield are separate details.'],
@@ -15,16 +21,22 @@ export const copy = {
       ['What if the weather changes?', 'Flight times are subject to conditions and the operator’s decision. Ask for the applicable rescheduling and refund terms when confirming your flight.'],
       ['Can children fly and what should I bring?', 'The operator confirms age limits, passenger requirements and documents for each programme. Please mention children when discussing the request.'],
     ],
-    footer: 'Hurghada, Egypt', info: 'Request information', infoBody: 'YALLA DISCOVER EGYPT uses the contact you provide to respond to your flight enquiry. The flight, final price and applicable conditions are confirmed separately by the operator. In the local preview, requests are stored on the machine that runs the site.',
+    footer: 'Hurghada, Egypt', contactDetails: 'Contact details', whatsapp: 'WhatsApp for reservations & details', hotline: 'Hotline', website: 'Website', info: 'Request information', infoBody: 'Send us your preferred route, date and group size on WhatsApp. We’ll confirm availability, the final price and the conditions for your flight.',
     success: 'Request received', successLocal: 'Test request saved', reference: 'Request reference', bad: 'Check your flight, date, guest count and contact, then try again.', failed: 'Your request could not be saved. Please try again.', skip: 'Skip to content', empty: 'Flight programmes are being confirmed.',
   },
   ru: {
-    title: 'Откройте для себя красоту Египта', seoTitle: 'Полёты на самолёте в Хургаде', routesExplored: 'маршрута просмотрено', bookedAlready: 'Уже', bookedWindow: 'человек купили полёт за последние 30 мин', description: 'Посмотрите на Хургаду и Красное море с борта лёгкого самолёта. Выберите маршрут YALLA DISCOVER EGYPT.',
+    title: 'Частные полёты над Хургадой', seoTitle: 'Частные обзорные полёты над Хургадой', heroDescription: 'Посмотрите на побережье и лагуны Красного моря с борта лёгкого самолёта.', description: 'Посмотрите на Хургаду и Красное море с борта лёгкого самолёта. Выберите маршрут YALLA DISCOVER EGYPT.',
     nav: ['Маршруты', 'Как проходит полёт', 'Вопросы'], explore: 'Выбрать полёт', flights: 'Выберите маршрут', flightDetails: 'Подробнее о полёте', back: 'Все маршруты',
-    request: 'Узнать свободные даты', send: 'Отправить заявку', chat: 'Спросить в WhatsApp', route: 'Маршрут', date: 'Желаемая дата', guests: 'Пассажиры', contact: 'Телефон или почта', choose: 'Выберите маршрут',
+    request: 'Узнать свободные даты', send: 'Отправить заявку', chat: 'Узнать свободные даты в WhatsApp', availabilityMessage: 'Здравствуйте! Хочу узнать, на какие даты доступен полёт.', route: 'Маршрут', date: 'Желаемая дата', guests: 'Пассажиры', contact: 'Телефон или почта', choose: 'Выберите маршрут',
     requestNote: 'Время полёта и итоговую цену оператор подтвердит после рассмотрения заявки.', preview: 'Локальная версия. Маршруты и изображения демонстрационные. Заявки сохраняются на этом устройстве.',
     priceRequest: 'Цена по запросу', perAircraft: 'за самолёт', perGuest: 'за человека', group: 'Итого за группу', flightTime: 'Время в воздухе', tripTime: 'Время всей поездки', takeoff: 'Аэродром вылета', pickup: 'Трансфер из отеля', toConfirm: 'Уточняется у оператора', mins: 'мин',
     onBoard: 'Как проходит полёт', onBoardText: 'От знакомства с экипажем до первых видов побережья из окна. Перед вылетом оператор уточнит место встречи, трансфер и условия для вашей группы.',
+    flightCollage: {
+      title: 'Один самолёт. Много поводов взлететь.',
+      facts: ['Частные полёты', 'Выберите одну, две или три зоны', '30 минут'],
+      scenic: 'Обзорные полёты', banners: 'Воздушные баннеры', proposals: 'Предложение руки и сердца',
+      birthdays: 'Дни рождения', creators: 'Для авторов контента', brands: 'Продвижение брендов',
+    },
     photos: 'Фото с полёта', photosNote: 'Настоящие кадры обзорных полётов над побережьем Красного моря.', openPhoto: 'Открыть фото', closePhoto: 'Закрыть', browsePhotos: 'Листайте или смахните',
     before: 'Перед полётом', faq: [
       ['Где проходит посадка?', 'Аэродром и место встречи подтверждаются для выбранной программы. Место вылета и точка сбора для трансфера могут различаться.'],
@@ -32,16 +44,22 @@ export const copy = {
       ['Что будет, если изменится погода?', 'Время вылета зависит от условий и решения оператора. При подтверждении полёта уточните порядок переноса и возврата.'],
       ['Можно ли лететь с детьми и что брать с собой?', 'Оператор подтверждает возрастные ограничения, требования к пассажирам и документы для каждой программы. Укажите, что с вами будут дети.'],
     ],
-    footer: 'Хургада, Египет', info: 'Информация о заявках', infoBody: 'YALLA DISCOVER EGYPT использует указанный вами контакт для ответа на заявку. Полёт, итоговую цену и условия отдельно подтверждает оператор. В локальной версии заявки сохраняются на компьютере, где запущен сайт.',
+    footer: 'Хургада, Египет', contactDetails: 'Контактные данные', whatsapp: 'WhatsApp для бронирования и вопросов', hotline: 'Телефон', website: 'Сайт', info: 'Информация о заявках', infoBody: 'Напишите нам в WhatsApp, какой маршрут и дату вы выбрали и сколько человек полетит. Мы уточним наличие мест, итоговую цену и условия полёта.',
     success: 'Заявка получена', successLocal: 'Тестовая заявка сохранена', reference: 'Номер заявки', bad: 'Проверьте маршрут, дату, число пассажиров и контакт, затем попробуйте ещё раз.', failed: 'Сохранить заявку не удалось. Попробуйте ещё раз.', skip: 'К содержанию', empty: 'Программы полётов уточняются.',
   },
   de: {
-    title: 'Entdecken Sie Ägyptens Schönheit', seoTitle: 'Rundflüge über Hurghada', routesExplored: 'Routen entdeckt', bookedAlready: 'Bereits', bookedWindow: 'Personen buchten in den letzten 30 Min.', description: 'Entdecken Sie Hurghada und das Rote Meer aus einem Leichtflugzeug. Wählen Sie eine Route mit YALLA DISCOVER EGYPT.',
+    title: 'Private Rundflüge über Hurghada', seoTitle: 'Private Rundflüge über Hurghada', heroDescription: 'Entdecken Sie die Küste und Lagunen des Roten Meeres aus einem Leichtflugzeug.', description: 'Entdecken Sie Hurghada und das Rote Meer aus einem Leichtflugzeug. Wählen Sie eine Route mit YALLA DISCOVER EGYPT.',
     nav: ['Rundflüge', 'Ihr Flugerlebnis', 'FAQ'], explore: 'Rundflüge entdecken', flights: 'Wählen Sie Ihren Rundflug', flightDetails: 'Flugdetails ansehen', back: 'Alle Rundflüge',
-    request: 'Verfügbarkeit anfragen', send: 'Anfrage senden', chat: 'Per WhatsApp anfragen', route: 'Rundflug', date: 'Wunschtermin', guests: 'Gäste', contact: 'Telefon oder E-Mail', choose: 'Rundflug auswählen',
+    request: 'Verfügbarkeit anfragen', send: 'Anfrage senden', chat: 'Verfügbarkeit per WhatsApp prüfen', availabilityMessage: 'Hallo! Ich möchte nach freien Terminen für einen Rundflug fragen.', route: 'Rundflug', date: 'Wunschtermin', guests: 'Gäste', contact: 'Telefon oder E-Mail', choose: 'Rundflug auswählen',
     requestNote: 'Der Veranstalter bestätigt Flugzeit und Endpreis nach Prüfung Ihrer Anfrage.', preview: 'Lokale Vorschau. Routen und Bilder dienen der Illustration. Anfragen bleiben auf diesem Gerät.',
     priceRequest: 'Preis auf Anfrage', perAircraft: 'pro Flugzeug', perGuest: 'pro Person', group: 'Gesamtpreis für die Gruppe', flightTime: 'Flugzeit', tripTime: 'Gesamtdauer', takeoff: 'Abflugort', pickup: 'Hotelabholung', toConfirm: 'Beim Veranstalter erfragen', mins: 'Min.',
     onBoard: 'Ihr Flugerlebnis', onBoardText: 'Von der Begrüßung durch die Crew bis zum Blick aus dem Fenster auf die Küste. Treffpunkt, Transfer und Bedingungen für Ihre Gruppe klären Sie vor dem Abflug.',
+    flightCollage: {
+      title: 'Ein Flugzeug. Viele Gründe abzuheben.',
+      facts: ['Privatflüge', 'Ein, zwei oder drei Gebiete zur Wahl', '30 Minuten'],
+      scenic: 'Rundflüge', banners: 'Flugbanner', proposals: 'Heiratsanträge in der Luft',
+      birthdays: 'Geburtstage', creators: 'Für Content Creator', brands: 'Markenwerbung',
+    },
     photos: 'Fotos vom Flug', photosNote: 'Echte Aufnahmen von Rundflügen über die Küste des Roten Meeres.', openPhoto: 'Foto ansehen', closePhoto: 'Schließen', browsePhotos: 'Scrollen oder wischen',
     before: 'Vor dem Flug', faq: [
       ['Wo ist der Treffpunkt?', 'Flugplatz und Treffpunkt werden für den gewählten Rundflug bestätigt. Abflugort und Abholort können unterschiedlich sein.'],
@@ -49,7 +67,7 @@ export const copy = {
       ['Was passiert bei einer Wetteränderung?', 'Die Flugzeit hängt vom Wetter und von der Entscheidung des Veranstalters ab. Erfragen Sie bei der Bestätigung die Bedingungen für Umbuchung und Erstattung.'],
       ['Können Kinder mitfliegen und was sollen wir mitbringen?', 'Der Veranstalter bestätigt Altersgrenzen, Anforderungen an Passagiere und notwendige Dokumente. Geben Sie bei der Anfrage an, ob Kinder mitfliegen.'],
     ],
-    footer: 'Hurghada, Ägypten', info: 'Informationen zur Anfrage', infoBody: 'YALLA DISCOVER EGYPT verwendet Ihren Kontakt zur Bearbeitung Ihrer Anfrage. Flug, Endpreis und Bedingungen bestätigt der Veranstalter gesondert. In der lokalen Vorschau werden Anfragen auf dem Computer gespeichert, auf dem die Website läuft.',
+    footer: 'Hurghada, Ägypten', contactDetails: 'Kontaktdaten', whatsapp: 'WhatsApp für Reservierungen & Fragen', hotline: 'Hotline', website: 'Website', info: 'Informationen zur Anfrage', infoBody: 'Schreiben Sie uns per WhatsApp, welche Route und welches Datum Sie wünschen und wie viele Personen mitfliegen. Wir bestätigen die Verfügbarkeit, den Endpreis und die Flugbedingungen.',
     success: 'Anfrage erhalten', successLocal: 'Testanfrage gespeichert', reference: 'Anfragenummer', bad: 'Prüfen Sie Flug, Termin, Gästezahl und Kontakt und versuchen Sie es erneut.', failed: 'Die Anfrage konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.', skip: 'Zum Inhalt', empty: 'Die Rundflüge werden derzeit bestätigt.',
   },
 } satisfies Record<Language, object>

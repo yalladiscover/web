@@ -1,61 +1,55 @@
 import './photos'
 
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
-const mobile = matchMedia('(max-width: 610px)')
 
-const liveCount = document.querySelector<HTMLElement>('[data-live-count]')
-if (liveCount) {
-  let value = 7
-  const show = (next: number) => {
-    if (next === value) return
-    const previous = value
-    value = next
-    const incoming = document.createElement('span')
-    incoming.textContent = String(next)
-    const outgoing = [...liveCount.children]
-    if (reduceMotion.matches) {
-      liveCount.replaceChildren(incoming)
-      return
-    }
-    liveCount.append(incoming)
-    const up = next >= previous
-    outgoing.forEach((node) => node.animate(
-      [{ transform: 'translateY(0)', opacity: 1 }, { transform: `translateY(${up ? '-120%' : '120%'})`, opacity: 0 }],
-      { duration: 480, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'forwards' },
-    ))
-    incoming.animate(
-      [{ transform: `translateY(${up ? '120%' : '-120%'})`, opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }],
-      { duration: 480, easing: 'cubic-bezier(.16,1,.3,1)' },
-    ).finished.finally(() => outgoing.forEach((node) => node.remove()))
-  }
-  const loop = () => {
-    const roll = Math.random()
-    const delta = roll < 0.58 ? 1 : roll < 0.78 ? 2 : -1
-    show(Math.min(14, Math.max(4, value + delta)))
-    window.setTimeout(loop, 5200 + Math.random() * 9000)
-  }
-  window.setTimeout(loop, 2600 + Math.random() * 2200)
-}
+const coastPlane = document.querySelector<HTMLImageElement>('[data-coast-plane]')
+const coast = coastPlane?.closest<HTMLElement>('.coast')
+const heroContent = coast?.querySelector<HTMLElement>('.hero-content')
+if (coastPlane && coast && heroContent) {
+  let frameId = 0
+  let progress: number | undefined
+  let previousTime = 0
 
-const routeCount = document.querySelector<HTMLElement>('[data-route-count]')
-const routeSummaries = [...document.querySelectorAll<HTMLElement>('[data-route-summary]')]
-if (routeCount && 'IntersectionObserver' in window) {
-  const explored = new Set<string>()
-  const observer = new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue
-      const id = (entry.target as HTMLElement).dataset.routeSummary
-      if (!id || explored.has(id)) continue
-      explored.add(id)
-      routeCount.textContent = String(explored.size)
-      if (!reduceMotion.matches) routeCount.animate(
-        [{ transform: 'translateY(35%)', opacity: 0.25 }, { transform: 'translateY(0)', opacity: 1 }],
-        { duration: 320, easing: 'cubic-bezier(.16,1,.3,1)' },
-      )
-      observer.unobserve(entry.target)
+  const drawFlight = (time: number) => {
+    frameId = 0
+    const { top, width } = coast.getBoundingClientRect()
+    const viewportHeight = window.innerHeight
+    const planeWidth = Math.min(width * 0.58, viewportHeight * 0.68, 740)
+    const startX = Math.min(width * 0.74, width - planeWidth / 2 - 12)
+    const verticalOffset = Math.max(50, Math.min(width * 0.085, 114))
+    const startY = Math.max(
+      viewportHeight * 0.58,
+      heroContent.getBoundingClientRect().bottom - top + planeWidth * 0.16,
+    ) + verticalOffset
+    const finishX = -planeWidth * 0.26
+    const travel = startX - finishX
+    const target = reduceMotion.matches ? 0 : Math.max(0, Math.min(1, -top / (viewportHeight * 0.72)))
+    const elapsed = Math.min(time - previousTime, 32)
+    previousTime = time
+
+    if (progress === undefined || reduceMotion.matches || Math.abs(target - progress) < 0.001) {
+      progress = target
+    } else {
+      progress += (target - progress) * (1 - Math.exp(-elapsed / 85))
+      scheduleFlight()
     }
-  }, { threshold: 0.35 })
-  routeSummaries.forEach((summary) => observer.observe(summary))
+
+    const x = startX - travel * progress
+    const y = startY - travel * progress * (0.22 + 0.13 * progress)
+    const scale = 1 - progress * 0.5
+    coastPlane.style.width = `${planeWidth}px`
+    coastPlane.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%) scale(${scale}) rotate(${progress * 4}deg)`
+    coastPlane.style.opacity = String(Math.min(1, (1 - progress) / 0.2))
+  }
+
+  const scheduleFlight = () => {
+    if (!frameId) frameId = requestAnimationFrame(drawFlight)
+  }
+
+  window.addEventListener('scroll', scheduleFlight, { passive: true })
+  window.addEventListener('resize', scheduleFlight)
+  reduceMotion.addEventListener('change', scheduleFlight)
+  scheduleFlight()
 }
 
 const scenes = document.querySelectorAll<HTMLElement>('[data-scene]')
@@ -86,13 +80,14 @@ if (scenes.length) {
   schedule()
 }
 
-const form = document.querySelector<HTMLFormElement>('[data-booking]')
+const form = document.querySelector<HTMLElement>('[data-booking]')
 if (form) {
   const select = form.querySelector<HTMLSelectElement>('[name=flight]')!
   const date = form.querySelector<HTMLInputElement>('[name=date]')!
   const guests = form.querySelector<HTMLInputElement>('[name=guests]')!
   const output = form.querySelector<HTMLOutputElement>('output')!
-  const chat = form.querySelector<HTMLAnchorElement>('[data-whatsapp-link]')
+  const chat = form.closest('.booking')?.querySelector<HTMLAnchorElement>('[data-whatsapp-link]')
+  date.min = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Africa/Cairo', dateStyle: 'short' }).format(new Date())
   const saved = new URLSearchParams(location.search)
   if ([...select.options].some((option) => option.value && option.value === saved.get('flight'))) select.value = saved.get('flight')!
   if (!date.value && saved.has('date')) date.value = saved.get('date')!
@@ -108,8 +103,8 @@ if (form) {
       : ''
     if (chat) {
       const labels = [select, date, guests].map((field) => field.labels?.[0]?.firstChild?.textContent?.trim())
-      const details = [select.value ? choice.textContent?.trim() : '', date.value, guests.value]
-      const message = ['YALLA DISCOVER EGYPT', ...details.flatMap((value, index) => value ? [`${labels[index]}: ${value}`] : [])].join('\n')
+      const details = [select.value ? choice.textContent?.trim() : '', date.validity.valid ? date.value : '', guests.validity.valid ? guests.value : '']
+      const message = [form.dataset.whatsappMessage, ...details.flatMap((value, index) => value ? [`${labels[index]}: ${value}`] : [])].join('\n')
       chat.href = `https://wa.me/${form.dataset.whatsapp}?text=${encodeURIComponent(message)}`
     }
     document.querySelectorAll<HTMLAnchorElement>('[data-language-link]').forEach((link) => {
@@ -123,29 +118,5 @@ if (form) {
   }
   form.addEventListener('input', update)
   update()
-
-  const spots = [...document.querySelectorAll<HTMLAnchorElement>('[data-spot]')]
-  const summaries = [...document.querySelectorAll<HTMLElement>('[data-route-summary]')]
-  if (spots.length) {
-    const pick = (id: string, changeForm = false) => {
-      spots.forEach((spot) => {
-        if (spot.dataset.spot === id && !mobile.matches) spot.setAttribute('aria-current', 'true')
-        else spot.removeAttribute('aria-current')
-      })
-      summaries.forEach((summary) => { summary.hidden = !mobile.matches && summary.dataset.routeSummary !== id })
-      if (changeForm) {
-        select.value = id
-        update()
-      }
-    }
-    const refresh = () => pick(select.value || spots[0]!.dataset.spot!)
-    select.addEventListener('change', refresh)
-    mobile.addEventListener('change', refresh)
-    spots.forEach((spot) => spot.addEventListener('click', (event) => {
-      if (mobile.matches || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || spot.hasAttribute('aria-current')) return
-      event.preventDefault()
-      pick(spot.dataset.spot!, true)
-    }))
-    refresh()
-  }
+  form.hidden = false
 }

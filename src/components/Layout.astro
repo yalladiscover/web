@@ -1,7 +1,9 @@
 ---
 import '@fontsource-variable/inter'
 import '../styles/global.css'
+import '../styles/booking-flow.css'
 import { languages, type Language } from '../lib/catalog'
+import { hotline } from '../lib/contact'
 import { indexingEnabled } from '../lib/indexing'
 import { copy } from '../lib/copy'
 
@@ -54,24 +56,24 @@ const robots = noindex || !indexingEnabled ? 'noindex, nofollow' : 'index, follo
         <nav class="site-nav" aria-label={t.explore}>
           {t.nav.map((label, index) => <a href={`/${language}/#${['flights', 'experience', 'faq'][index]}`}>{label}</a>)}
         </nav>
-        <nav class="languages" aria-label={language === 'de' ? 'Sprache' : language === 'ru' ? 'Язык' : 'Language'}>
-          {languages.map((locale) => <a data-language-link href={paths[locale]} lang={locale} hreflang={locale} aria-current={locale === language ? 'page' : undefined}>{locale.toUpperCase()}</a>)}
-        </nav>
+        <div class="header-actions">
+          <a class="header-hotline" href={`tel:${hotline}`} aria-label={`${t.hotline}: ${hotline}`}>{t.hotline}</a>
+          <nav class="languages" aria-label={language === 'de' ? 'Sprache' : language === 'ru' ? 'Язык' : 'Language'}>
+            {languages.map((locale) => <a data-language-link href={paths[locale]} lang={locale} hreflang={locale} aria-current={locale === language ? 'page' : undefined}>{locale.toUpperCase()}</a>)}
+          </nav>
+        </div>
       </div>
     </header>
     <slot />
-    <div class="footer-wrap">
-      {duneEnding && <picture class="footer-landscape">
-        <source media="(max-width: 610px)" srcset="/media/dunes-mobile.webp" />
-        <img src="/media/dunes.webp" alt="" width="1440" height="960" loading="lazy" decoding="async" fetchpriority="low" />
-      </picture>}
-      <footer class="site-footer shell">
-        <a class="brand" href={`/${language}/`} aria-label="YALLA DISCOVER EGYPT"><span class="brand-wordmark"><strong>YALLA</strong><small>DISCOVER EGYPT</small></span></a>
-        <span>{t.footer}</span>
-        <a href="mailto:Reservation@Yalladiscoveregypt.com">Reservation@Yalladiscoveregypt.com</a>
-        <a href={`/${language}/info/`}>{t.info}</a>
-      </footer>
-    </div>
+    <footer>
+      <div class="footer-signature">
+        <div class="shell footer-signature-inner">
+          <a class="footer-signature-brand" href={`/${language}/`}>YALLADISCOVER EGYPT</a>
+          <span>{t.footer}</span>
+          <a class="footer-signature-email" href="mailto:Reservation@Yalladiscoveregypt.com">Reservation@Yalladiscoveregypt.com</a>
+        </div>
+      </div>
+    </footer>
   </body>
 </html>
 <script>
