@@ -1,0 +1,52 @@
+---
+import Layout from '../../components/Layout.astro'
+import { languages, type Language } from '../../lib/catalog'
+
+export function getStaticPaths() {
+  return languages.map(language => ({ params: { language } }))
+}
+const language = Astro.params.language as Language
+const paths = { en: '/en/privacy/', ru: '/ru/privacy/', de: '/de/privacy/' }
+const t = {
+  en: {
+    title: 'Privacy Policy',
+    requests: 'When you submit a booking form on this site, we store your route, preferred date, group size and contact details to respond to your request.',
+    chat: 'WhatsApp links open a draft message. Check the details before sending. WhatsApp, Instagram and Facebook apply their own privacy policies when you visit them.',
+    cookies: 'This site’s code does not set analytics or advertising cookies. External services may use cookies when you follow their links. You can manage cookies in your browser settings.',
+    contact: 'Questions about your data? Email us at',
+  },
+  ru: {
+    title: 'Политика конфиденциальности',
+    requests: 'Когда вы отправляете форму бронирования на сайте, мы сохраняем маршрут, желаемую дату, число пассажиров и контактные данные, чтобы ответить на заявку.',
+    chat: 'Ссылки на WhatsApp открывают черновик сообщения. Проверьте его перед отправкой. При переходе в WhatsApp, Instagram и Facebook действуют правила конфиденциальности этих сервисов.',
+    cookies: 'Код сайта не устанавливает рекламные или аналитические файлы cookie. Внешние сервисы могут использовать cookie при переходе по ссылкам. Управлять ими можно в настройках браузера.',
+    contact: 'По вопросам обработки данных пишите на',
+  },
+  de: {
+    title: 'Datenschutz',
+    requests: 'Wenn Sie das Buchungsformular auf dieser Website absenden, speichern wir Ihre Route, Ihren Wunschtermin, die Gruppengröße und Ihre Kontaktdaten, um Ihre Anfrage zu beantworten.',
+    chat: 'WhatsApp-Links öffnen einen Nachrichtenentwurf. Prüfen Sie die Angaben vor dem Senden. Bei WhatsApp, Instagram und Facebook gelten die Datenschutzrichtlinien der jeweiligen Anbieter.',
+    cookies: 'Der Code dieser Website setzt keine Analyse- oder Werbe-Cookies. Externe Dienste können Cookies setzen, wenn Sie deren Links folgen. Sie können Cookies in Ihren Browsereinstellungen verwalten.',
+    contact: 'Bei Fragen zu Ihren Daten schreiben Sie an',
+  },
+}[language]
+---
+<Layout language={language} paths={paths} title={t.title} description={t.requests} bodyClass="inner">
+  <main id="main" class="shell">
+    <article>
+      <h1 id="privacy">{t.title}</h1>
+      <p>{t.requests}</p>
+      <p>{t.chat}</p>
+      <h2 id="cookies">Cookies</h2>
+      <p>{t.cookies}</p>
+      <p>{t.contact} <a href="mailto:Reservation@Yalladiscoveregypt.com">Reservation@Yalladiscoveregypt.com</a></p>
+    </article>
+  </main>
+</Layout>
+<style>
+  article { max-width: 44rem; margin: auto; padding-block: 150px 90px; overflow-wrap: anywhere }
+  h1, h2 { scroll-margin-top: 120px; max-width: none; hyphens: auto }
+  h1 { font-size: clamp(1.6rem, 4vw, 3rem) }
+  h2 { font-size: 1.6rem; margin: 2rem 0 1rem }
+  a { color: var(--teal) }
+</style>

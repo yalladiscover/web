@@ -171,49 +171,73 @@ details p{padding-bottom:17px;color:#35515a}
 .form-error,.group-total:not(:empty){display:block;margin:0 0 16px;font-weight:630}
 .form-error{color:#8d2720;margin-top:1.5rem}
 .has-dunes{isolation:isolate}
-.footer-wrap{position:relative}
-.footer-landscape{position:absolute;z-index:-1;inset:auto 0 0;height:clamp(520px,46vw,730px);pointer-events:none;mask-image:linear-gradient(transparent,#000 42%)}
-.footer-landscape img{width:100%;height:100%;object-fit:cover;object-position:center 63%;opacity:.8}
-
 .footer-signature {
-  background: #092833;
-  color: #efb76b;
+  --sea: #092833;
+  --gold: #efb76b;
+  position: relative;
+  background: var(--sea);
+  color: var(--paper);
 }
-
-.footer-signature-inner {
+.has-dunes .booking-scene { padding-bottom: clamp(56px, 6vw, 96px) }
+.has-dunes .footer-signature::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 100%;
+  height: clamp(102px, 13vw, 200px);
+  background: linear-gradient(#09283300, #09283344 36%, #092833dc 85%, var(--sea));
+  pointer-events: none;
+}
+.footer-main, .footer-meta, .footer-social {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px 28px;
-  padding-block: clamp(28px, 4vw, 58px);
+  gap: 20px;
 }
-
-.footer-signature-brand {
+.footer-main {
+  justify-content: space-between;
+  padding-block: clamp(28px, 4vw, 56px);
+}
+.footer-signature a { text-decoration: none; overflow-wrap: anywhere }
+.footer-name {
+  display: block;
   font-size: clamp(1.1rem, 2vw, 1.55rem);
   font-weight: 720;
-  letter-spacing: 0.035em;
-  text-decoration: none;
+  letter-spacing: .035em;
+  color: var(--gold);
 }
-
-.footer-signature-email {
-  text-underline-offset: 0.25em;
-  overflow-wrap: anywhere;
+.footer-main span, .footer-meta { color: #d2dfe1; font-size: .9rem }
+.footer-social { gap: 10px }
+.footer-social a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 46px;
+  min-height: 46px;
+  border-radius: 99px;
+  border: 1px solid #ffffff52;
 }
-
-.footer-signature a:hover {
-  color: #ffdaa7;
+.footer-social svg { width: 23px; height: 23px }
+.footer-social .footer-chat {
+  padding-inline: 19px;
+  gap: 8px;
+  font-weight: 680;
+  background: var(--gold);
+  border-color: transparent;
+  color: var(--sea);
 }
-
-.footer-signature a:focus-visible {
-  outline-color: currentColor;
+.footer-meta {
+  border-top: 1px solid #ffffff30;
+  padding-block: 14px 20px;
+  gap: 0 24px;
 }
-
-@media (max-width: 680px) {
-  .footer-signature-inner {
-    flex-direction: column;
-    align-items: flex-start;
-  }
+.footer-meta a { padding-block: 11px }
+.footer-meta a:first-child { margin-right: auto }
+.footer-signature a:hover { color: #ffdaa7; border-color: currentColor }
+.footer-social .footer-chat:hover { background: #ffdaa7; color: var(--sea) }
+.footer-signature a:focus-visible { outline: 2px solid var(--paper); outline-offset: 4px }
+@media (max-width: 760px) {
+  .footer-meta a:first-child { width: 100% }
+  .footer-meta { font-size: .84rem; column-gap: 16px }
 }
 .has-dunes .form-grid input,.has-dunes .form-grid select{background:#fffc}
 .flight-hero{min-height:520px;display:grid;align-items:center;position:relative;isolation:isolate}
@@ -247,7 +271,7 @@ details p{padding-bottom:17px;color:#35515a}
   .hero::after{background:radial-gradient(ellipse at 0 13%,#e4f3f57a,transparent 52%)}
   .hero-content{padding-top:118px}
   .hero h1{font-size:clamp(2.6rem,9vw,4rem);margin-bottom:23px}
-  .footer-landscape{height:750px}
+
   .form-grid label:has(select),.form-grid label:has(input[name="contact"]){grid-column:1/-1}
   .atlas-inner{padding-top:36px;padding-bottom:48px}
   .atlas h2{max-width:10ch}
