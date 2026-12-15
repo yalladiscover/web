@@ -1,6 +1,36 @@
 .photos[data-photos-motion] {
   padding-block: 0;
-  min-height: 204svh;
+  min-height: 156svh;
+}
+
+.photos-stage { position: relative; }
+.photos-clouds {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.photos-clouds video {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 148%;
+  max-width: none;
+  height: 72%;
+  transform: translateX(-50%);
+  object-fit: cover;
+  object-position: center 18%;
+  opacity: 0.92;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 68%, transparent 92%);
+  mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 68%, transparent 92%);
+}
+.photos-stage > :not(.photos-clouds) {
+  position: relative;
+  z-index: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .photos-clouds video { display: none; }
 }
 
 [data-photos-motion] .photos-stage {

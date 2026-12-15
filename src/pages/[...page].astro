@@ -97,6 +97,11 @@ const structured = flight?.confirmed ? {
     </section>
     <section class="photos" id="photos" data-photos aria-labelledby="photos-title">
       <div class="photos-stage">
+        <div class="photos-clouds" aria-hidden="true">
+          <video muted loop playsinline preload="metadata" poster="/media/gallery-clouds.webp">
+            <source src="/media/gallery-clouds.webm" type="video/webm" />
+          </video>
+        </div>
         <div class="shell photos-head">
           <h2 id="photos-title">{t.photos}</h2>
           <div>

@@ -26,30 +26,24 @@ function setupGalleryMotion(section: HTMLElement, cards: HTMLButtonElement[]) {
         trigger: section,
         start: 'top 32%',
         end: 'clamp(bottom 94%)',
-        scrub: 0.22,
+        scrub: 0.65,
       },
     })
     timeline.fromTo(photos, flight(0), {
       x: 0, y: 0, rotation: 0, scale: 1, opacity: 1,
-      duration: 0.32,
-      stagger: { amount: 0.1, from: 'edges' },
+      duration: 0.55,
+      stagger: { amount: 0.18, from: 'edges' },
       ease: 'power2.out',
     }, 0)
-    timeline.to(photos, {
-      ...flight(Math.PI / 3),
-      duration: 0.32,
-      stagger: { amount: 0.08, from: 'center' },
-      ease: 'power2.in',
-    }, 0.6)
 
     const showForKeyboard = () => {
       const trigger = timeline.scrollTrigger
       const focused = document.activeElement
       if (!trigger || !cards.some((card) => card === focused && card.matches(':focus-visible'))) return
-      if (trigger.progress >= 0.42 && trigger.progress <= 0.6) return
-      window.scrollTo({ top: trigger.start + (trigger.end - trigger.start) * 0.5, behavior: 'instant' })
+      if (trigger.progress >= 0.72) return
+      window.scrollTo({ top: trigger.start + (trigger.end - trigger.start) * 0.86, behavior: 'instant' })
       ScrollTrigger.update()
-      timeline.progress(0.5)
+      timeline.progress(0.86)
     }
     section.addEventListener('focusin', showForKeyboard)
 
@@ -139,11 +133,24 @@ function setupLightbox(section: HTMLElement, cards: HTMLButtonElement[]) {
   })
 }
 
+function setupClouds(section: HTMLElement) {
+  const video = section.querySelector<HTMLVideoElement>('.photos-clouds video')
+  if (!video || reduceMotion.matches) return
+  const play = () => { video.play().catch(() => {}) }
+  const observer = new IntersectionObserver(([entry]) => {
+    if (entry?.isIntersecting) play()
+    else video.pause()
+  }, { threshold: 0.08 })
+  observer.observe(section)
+  play()
+}
+
 function initPhotos() {
   const section = document.querySelector<HTMLElement>('[data-photos]')
   if (!section || section.dataset.photosReady) return
   section.dataset.photosReady = '1'
   const cards = [...section.querySelectorAll<HTMLButtonElement>('[data-photo-src]')]
+  setupClouds(section)
   setupLightbox(section, cards)
   setupGalleryMotion(section, cards)
 }

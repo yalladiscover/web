@@ -94,6 +94,7 @@ summary::after{content:"+";font-size:1.45rem;line-height:1}
 details[open] summary::after{content:"−"}
 details p{padding-bottom:17px;color:#35515a}
 .photos {
+  position: relative;
   padding-block: clamp(48px, 7vw, 110px);
   color: var(--ink);
   background:
