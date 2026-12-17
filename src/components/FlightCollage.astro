@@ -9,14 +9,14 @@ interface Props {
 const { language } = Astro.props
 const t = copy[language].flightCollage
 const tiles = [
-  { photo: 12, caption: t.scenic },
-  { photo: 2, caption: t.banners },
-  { photo: 6, caption: t.proposals },
+  { src: '/media/gallery-1.webp', width: 955, height: 1280, caption: t.scenic, detail: t.scenicDetail },
+  { photo: 2, caption: t.banners, detail: t.bannersDetail },
+  { photo: 6, caption: t.proposals, detail: t.proposalsDetail },
   { photo: 8, poster: 'Some places are meant to be seen from above. Private scenic flights · Red Sea.' },
   { photo: 9, poster: 'Let’s Discover how beautiful Egypt. Private scenic flights · Red Sea.' },
-  { photo: 10, caption: t.birthdays },
-  { photo: 11, caption: t.creators },
-  { photo: 7, caption: t.brands },
+  { photo: 10, caption: t.birthdays, detail: t.birthdaysDetail },
+  { photo: 11, caption: t.creators, detail: t.creatorsDetail },
+  { photo: 7, caption: t.brands, detail: t.brandsDetail },
 ]
 ---
 
@@ -28,19 +28,40 @@ const tiles = [
     </ul>
   </header>
   <div class="collage-grid">
-    {tiles.map(({ photo, caption, poster }) => (
-      <figure>
-        <img
-          src={`/media/flight-collage-${photo}.webp`}
-          alt={poster ?? ''}
-          lang={poster ? 'en' : undefined}
-          width="800"
-          height="1000"
-          loading="lazy"
-          decoding="async"
-        />
-        {caption && <figcaption>{caption}</figcaption>}
-      </figure>
+    {tiles.map(({ photo, src, width, height, caption, detail, poster }) => (
+      detail ? (
+        <figure class="collage-card" tabindex="0">
+          <img
+            src={src ?? `/media/flight-collage-${photo}.webp`}
+            alt=""
+            width={width ?? 800}
+            height={height ?? 1000}
+            loading="lazy"
+            decoding="async"
+          />
+          <div class="collage-shutters" aria-hidden="true">
+            <span class="collage-shutter collage-shutter--top" />
+            <span class="collage-shutter collage-shutter--bottom" />
+          </div>
+          <div class="collage-reveal">
+            <p class="collage-reveal-title">{caption}</p>
+            <p class="collage-reveal-text">{detail}</p>
+          </div>
+          <span class="collage-card__caption">{caption}</span>
+        </figure>
+      ) : (
+        <figure class="collage-poster">
+          <img
+            src={`/media/flight-collage-${photo}.webp`}
+            alt={poster ?? ''}
+            lang="en"
+            width={800}
+            height={1000}
+            loading="lazy"
+            decoding="async"
+          />
+        </figure>
+      )
     ))}
   </div>
 </section>
@@ -83,22 +104,225 @@ const tiles = [
     gap: clamp(10px, 1.35vw, 22px);
   }
 
-  figure {
+  .collage-card,
+  .collage-poster {
+    position: relative;
     margin: 0;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: 8px;
+  }
+
+  .collage-card:focus {
+    outline: none;
+  }
+
+  .collage-card:focus-visible {
+    outline: 3px solid var(--teal);
+    outline-offset: 4px;
   }
 
   img {
     display: block;
     width: 100%;
-    height: auto;
-    border-radius: 8px;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    transition: transform 520ms cubic-bezier(.2, .65, .3, 1);
   }
 
-  figcaption {
-    padding-block: 0.6rem 0.3rem;
-    font-size: clamp(0.875rem, 1.2vw, 1.05rem);
+  .collage-card__caption {
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 2;
+    padding: clamp(2.45rem, 4.8vw, 3.35rem) 0.8rem 0.72rem;
+    border-radius: 0 0 8px 8px;
+    color: var(--paper);
+    font-size: clamp(0.82rem, 1.15vw, 1.02rem);
     font-weight: 650;
-    line-height: 1.25;
+    line-height: 1.2;
+    text-wrap: balance;
+    text-shadow: 0 1px 10px #102e3d99;
+    transition: opacity 280ms ease;
+    pointer-events: none;
+  }
+
+  .collage-card__caption::before {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    z-index: -1;
+    height: 58%;
+    border-radius: 0 0 8px 8px;
+    background: linear-gradient(to top, #102e3df2 0%, #102e3de4 22%, #102e3dc4 40%, #102e3d88 54%, #102e3d40 68%, transparent 100%);
+  }
+
+  .collage-shutters {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .collage-shutter {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 51%;
+    background: linear-gradient(165deg, #0e3344f5, #102e3df0);
+    transition: transform 520ms cubic-bezier(.4, 0, .2, 1);
+  }
+
+  .collage-shutter--top {
+    top: 0;
+    transform: translateY(-101%);
+    transform-origin: top;
+  }
+
+  .collage-shutter--bottom {
+    bottom: 0;
+    transform: translateY(101%);
+    transform-origin: bottom;
+  }
+
+  .collage-reveal {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.55rem;
+    margin: 0;
+    padding: clamp(0.85rem, 2.2vw, 1.15rem);
+    color: var(--paper);
+    opacity: 0;
+    transition: opacity 320ms ease 0.12s;
+    pointer-events: none;
+  }
+
+  .collage-reveal-title {
+    margin: 0;
+    font-size: clamp(0.9rem, 1.35vw, 1.08rem);
+    font-weight: 670;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+    text-shadow: 0 1px 12px #102e3da8;
+  }
+
+  .collage-reveal-text {
+    margin: 0;
+    max-width: 34ch;
+    font-size: clamp(0.72rem, 0.95vw, 0.86rem);
+    font-weight: 500;
+    line-height: 1.45;
+    color: #e8f0f2;
+    text-wrap: pretty;
+  }
+
+  @media (hover: hover) and (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+    .collage-card:hover img,
+    .collage-card:focus-visible img {
+      transform: scale(1.04);
+    }
+
+    .collage-card:hover .collage-shutter--top,
+    .collage-card:focus-visible .collage-shutter--top {
+      transform: translateY(0);
+    }
+
+    .collage-card:hover .collage-shutter--bottom,
+    .collage-card:focus-visible .collage-shutter--bottom {
+      transform: translateY(0);
+    }
+
+    .collage-card:hover .collage-reveal,
+    .collage-card:focus-visible .collage-reveal {
+      opacity: 1;
+    }
+
+    .collage-card:hover .collage-card__caption,
+    .collage-card:focus-visible .collage-card__caption {
+      opacity: 0;
+    }
+  }
+
+  @media (max-width: 899px) {
+    .collage-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: clamp(14px, 4vw, 22px);
+    }
+
+    .collage-shutters {
+      display: none;
+    }
+
+    .collage-card__caption {
+      display: none;
+    }
+
+    .collage-reveal {
+      inset: auto 0 0;
+      justify-content: flex-end;
+      gap: 0.4rem;
+      opacity: 1;
+      padding: clamp(1.65rem, 6.5vw, 2.25rem) 0.85rem 0.78rem;
+      text-align: start;
+      background: none;
+    }
+
+    .collage-reveal::before {
+      content: '';
+      position: absolute;
+      inset: auto 0 0;
+      z-index: -1;
+      height: 78%;
+      border-radius: 0 0 8px 8px;
+      background: linear-gradient(to top, #102e3df7 0%, #102e3def 16%, #102e3dd8 30%, #102e3dbc 44%, #102e3d98 56%, #102e3d68 68%, #102e3d35 80%, transparent 100%);
+    }
+
+    .collage-reveal-title {
+      font-size: clamp(0.92rem, 4.1vw, 1.05rem);
+    }
+
+    .collage-reveal-text {
+      max-width: none;
+      font-size: clamp(0.78rem, 3.5vw, 0.88rem);
+      line-height: 1.4;
+    }
+
+    .collage-card:focus-visible {
+      outline: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .collage-shutters {
+      display: none;
+    }
+
+    .collage-reveal {
+      inset: auto 0 0;
+      justify-content: flex-end;
+      opacity: 1;
+      padding: clamp(1.65rem, 2.8vw, 2rem) 0.75rem 0.7rem;
+      background: none;
+    }
+
+    .collage-reveal::before {
+      content: '';
+      position: absolute;
+      inset: auto 0 0;
+      z-index: -1;
+      height: 78%;
+      border-radius: 0 0 8px 8px;
+      background: linear-gradient(to top, #102e3df7 0%, #102e3def 16%, #102e3dd8 30%, #102e3dbc 44%, #102e3d98 56%, #102e3d68 68%, #102e3d35 80%, transparent 100%);
+    }
+
+    .collage-card__caption {
+      display: none;
+    }
   }
 
   @media (min-width: 900px) {

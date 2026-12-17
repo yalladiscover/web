@@ -8,10 +8,24 @@
 .header-hotline {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
-  font-size: .875rem;
+  justify-content:center;
+  gap:8px;
+  min-height: 30px;
+  padding:5px 11px;
+  border-radius:999px;
+  background:var(--teal);
+  color:white;
+  font-size: .78rem;
   font-weight: 650;
-  text-underline-offset: 4px;
+  text-decoration:none;
+  white-space:nowrap;
+}
+.header-hotline:hover{background:#084e4c}
+.header-hotline svg{color:currentColor}
+@media(max-width:899px){
+  .header-hotline{min-width:44px;min-height:44px;padding:0;justify-content:center}
+  .header-hotline span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+  .header-actions{gap:8px}
 }
 
 .coast.home-panorama {
@@ -146,23 +160,7 @@
 }
 
 @media (max-width: 610px) {
-  .header-actions {
-    gap: 12px;
-  }
-
-  .header-hotline {
-    min-height: 32px;
-    font-size: .8rem;
-  }
-
   .home-panorama .hero-content {
     padding-top: 132px;
-  }
-}
-
-@media (max-width: 355px) {
-  .header-actions {
-    flex-wrap: wrap;
-    gap: 4px 10px;
   }
 }

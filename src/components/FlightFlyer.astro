@@ -12,7 +12,6 @@ const description = {
 }[language]
 ---
 <dialog class="flight-flyer" data-flight-flyer aria-label={t.title}>
-  <button class="flight-flyer-close" type="button" aria-label={t.closePhoto} autofocus>×</button>
   <img src="/media/flight-flyer.webp" alt={description} width="1200" height="1697" loading="lazy" decoding="async" />
   <div class="flight-flyer-actions">
     <a class="button" href={availabilityLink(language)}>{t.chat}</a>
@@ -22,20 +21,24 @@ const description = {
 <script>
   const flyer = document.querySelector<HTMLDialogElement>('[data-flight-flyer]')
   if (flyer) {
+    let closeTimer: number | undefined
     const open = () => {
       const activeDialog = document.querySelector<HTMLDialogElement>('dialog[open]')
       if (activeDialog && activeDialog !== flyer) {
         activeDialog.addEventListener('close', open, { once: true })
       } else if (!flyer.open) {
         flyer.showModal()
+        window.clearTimeout(closeTimer)
+        closeTimer = window.setTimeout(() => flyer.close(), 6000)
       }
     }
     const schedule = () => window.setTimeout(open, 5000)
     schedule()
+    flyer.addEventListener('close', () => window.clearTimeout(closeTimer))
     window.addEventListener('pageshow', (event) => {
       if (event.persisted && !flyer.open) schedule()
     })
-    flyer.querySelector('button')?.addEventListener('click', () => flyer.close())
+    flyer.querySelector('img')?.addEventListener('click', () => flyer.close())
     flyer.addEventListener('click', (event) => {
       if (event.target === flyer) flyer.close()
     })
@@ -50,6 +53,7 @@ const description = {
     padding: 0;
     border: 0;
     border-radius: 12px;
+    padding: 0;
     color: var(--ink);
     background: var(--paper);
     box-shadow: 0 20px 70px #09283366;
@@ -69,19 +73,7 @@ const description = {
     margin-inline: auto;
   }
 
-  .flight-flyer-close {
-    position: absolute;
-    inset: 12px 12px auto auto;
-    width: 44px;
-    height: 44px;
-    border: 0;
-    border-radius: 50%;
-    background: var(--paper);
-    color: var(--ink);
-    font-size: 1.6rem;
-    line-height: 1;
-  }
-
+  .flight-flyer img { cursor: pointer; }
   .flight-flyer-actions {
     display: flex;
     justify-content: center;
@@ -101,4 +93,5 @@ const description = {
       from { opacity: 0; transform: translateY(8px); }
     }
   }
+
 </style>

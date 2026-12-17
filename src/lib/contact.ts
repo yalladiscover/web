@@ -1,7 +1,7 @@
 import { whatsapp, type Language } from './catalog'
 import { copy } from './copy'
 
-export const hotline = '+201119996995'
+export const hotline = '+201211000074'
 export const reservationWhatsApp = whatsapp || hotline.slice(1)
 
 export function availabilityLink(language: Language, flight?: string) {

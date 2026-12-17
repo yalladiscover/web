@@ -1,5 +1,59 @@
 import './photos'
 
+const siteHeader = document.querySelector<HTMLElement>('.site-header')
+if (siteHeader) {
+  const updateHeader = () => siteHeader.toggleAttribute('data-scrolled', window.scrollY > 18)
+  window.addEventListener('scroll', updateHeader, { passive: true })
+  updateHeader()
+}
+
+const routeDropdown = document.querySelector<HTMLDetailsElement>('.nav-dropdown')
+if (routeDropdown) {
+  routeDropdown.addEventListener('pointerenter', (event) => {
+    if (event.pointerType !== 'mouse') return
+    routeDropdown.setAttribute('data-hover-open', '')
+    routeDropdown.open = true
+  })
+  routeDropdown.addEventListener('pointerleave', (event) => {
+    if (event.pointerType !== 'mouse') return
+    if (event.relatedTarget instanceof Node && routeDropdown.contains(event.relatedTarget)) return
+    routeDropdown.removeAttribute('data-hover-open')
+    routeDropdown.open = false
+    if (routeDropdown.contains(document.activeElement)) (document.activeElement as HTMLElement).blur()
+  })
+}
+
+const floatingWhatsApp = document.querySelector<HTMLAnchorElement>('[data-floating-whatsapp]')
+const homeHero = document.querySelector('.home-panorama')
+const footer = floatingWhatsApp?.closest<HTMLElement>('.footer-signature')
+if (floatingWhatsApp && homeHero && footer) {
+  const quietZones = [
+    document.querySelector<HTMLElement>('#flights'),
+    document.querySelector<HTMLElement>('#photos'),
+    document.querySelector<HTMLElement>('#flight-collage'),
+  ].filter((element): element is HTMLElement => element !== null)
+  const visibleQuietZones = new Set<HTMLElement>()
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      const zone = entry.target as HTMLElement
+      if (entry.isIntersecting) visibleQuietZones.add(zone)
+      else visibleQuietZones.delete(zone)
+    }
+    floatingWhatsApp.toggleAttribute('data-obstructed', visibleQuietZones.size > 0)
+  }, { threshold: 0.01, rootMargin: '-65% 0px 0px 0px' })
+  quietZones.forEach((zone) => observer.observe(zone))
+
+  const updateWhatsAppPosition = () => {
+    const visible = window.scrollY > 24
+    floatingWhatsApp.toggleAttribute('data-visible', visible)
+    const footerBounds = footer.getBoundingClientRect()
+    floatingWhatsApp.toggleAttribute('data-docked', footerBounds.top < window.innerHeight)
+  }
+  window.addEventListener('scroll', updateWhatsAppPosition, { passive: true })
+  window.addEventListener('resize', updateWhatsAppPosition)
+  updateWhatsAppPosition()
+}
+
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
 
 const coastPlane = document.querySelector<HTMLImageElement>('[data-coast-plane]')
